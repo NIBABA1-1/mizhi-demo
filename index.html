@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>觅知 MiZhi | 校园目标型 AI 信息管家</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <section class="demo-panel" aria-label="产品演示区">
+        <div class="brand-row">
+          <div>
+            <div class="brand-name">觅知 MiZhi</div>
+            <div class="brand-tagline">校园目标型 AI 信息管家</div>
+          </div>
+          <div class="badge">腾讯校园 AI 创意大赛 Demo</div>
+        </div>
+
+        <div class="phone-shell">
+          <div class="phone-status">
+            <span>10:18</span>
+            <span>5G 88%</span>
+          </div>
+          <div class="phone-nav">
+            <button class="back-btn" id="backBtn" type="button" aria-label="返回">‹</button>
+            <span id="navTitle">觅知 MiZhi</span>
+            <span class="mini-menu">•••</span>
+          </div>
+          <div class="phone-screen" id="phoneScreen"></div>
+          <nav class="tabbar">
+            <button class="tab active" data-view="home" type="button">任务台</button>
+            <button class="tab" data-view="diet" type="button">饮食</button>
+            <button class="tab" data-view="profile" type="button">我的</button>
+          </nav>
+        </div>
+      </section>
+
+      <aside class="script-panel" aria-label="讲解区">
+        <div class="script-kicker">横屏录制讲解面板</div>
+        <h1 id="talkTitle">从目标出发，而不是从搜索框出发</h1>
+        <p id="talkBody">
+          觅知把大学生正在推进的竞赛、科研、求职和课程目标变成“目标胶囊”，围绕目标筛选信息、组织知识并沉淀日志。
+        </p>
+
+        <div class="flow-card">
+          <div class="flow-title">建议录屏顺序</div>
+          <ol>
+            <li>首页任务台</li>
+            <li>新建目标胶囊</li>
+            <li>目标胶囊详情</li>
+            <li>今日必读信息卡</li>
+            <li>知识日志</li>
+            <li>目标信息健康报告</li>
+            <li>信息健康状态清单</li>
+          </ol>
+        </div>
+
+        <div class="value-grid">
+          <div>
+            <strong>核心定位</strong>
+            <span>不是 AI 搜索框，而是校园目标型信息成长系统。</span>
+          </div>
+          <div>
+            <strong>AI 价值</strong>
+            <span>目标理解、知识框架生成、信息筛选、摘要与复盘建议。</span>
+          </div>
+          <div>
+            <strong>闭环设计</strong>
+            <span>阅读、沉淀、整理、复盘全部可追踪。</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
