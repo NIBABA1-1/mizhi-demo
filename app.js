@@ -5,6 +5,7 @@ const state = {
   activeHealthGoal: 0,
   activeCard: 0,
   activeStatus: "read",
+  manageMode: false,
 };
 
 const goals = [
@@ -193,7 +194,7 @@ function render() {
 }
 
 function renderHome() {
-  const latest = goals[0].cards[0];
+  const latest = goals[0]?.cards?.[0];
   return `
     <section class="hero">
       <h2>今天想推进哪个目标？</h2>
@@ -203,13 +204,21 @@ function renderHome() {
     <section class="card">
       <div class="section-head">
         <h3>我的目标胶囊</h3>
-        <button class="small-btn">管理</button>
+        <button class="small-btn" data-action="toggle-manage">${state.manageMode ? "完成" : "管理"}</button>
       </div>
+      ${
+        goals.length === 0
+          ? `<div class="capsule-card"><h4>还没有创建胶囊</h4><p class="muted">先新建一个目标胶囊，后面就会出现在这里。</p></div>`
+          : ""
+      }
       ${goals
         .map(
           (goal, index) => `
-          <article class="capsule-card ${index === 0 ? "active" : ""}" data-action="open-goal" data-index="${index}">
-            <h4>${goal.title}</h4>
+          <article class="capsule-card ${index === state.activeGoal ? "active" : ""}" data-action="open-goal" data-index="${index}">
+            <div class="capsule-head">
+              <h4>${goal.title}</h4>
+              ${state.manageMode ? `<button class="inline-delete" data-action="delete-goal" data-index="${index}" type="button">删除</button>` : ""}
+            </div>
             <p class="muted">${goal.desc}</p>
             <div class="tag-row">${goal.tags.map((tag) => `<span class="tag">${tag}</span>`).join("")}</div>
           </article>`,
@@ -218,11 +227,15 @@ function renderHome() {
     </section>
     <section class="card">
       <h3>今日必读</h3>
-      <article class="info-card active" data-action="open-card" data-goal="0" data-card="0">
+      ${
+        latest
+          ? `<article class="info-card active" data-action="open-card" data-goal="0" data-card="0">
         <h4>${latest.title}</h4>
         <p class="muted">${latest.summary}</p>
         <div class="row-between"><span>${latest.action}</span><span>${latest.category}</span></div>
-      </article>
+      </article>`
+          : `<div class="info-card"><h4>暂无今日必读</h4><p class="muted">创建一个目标胶囊后，这里会显示推荐信息卡。</p></div>`
+      }
     </section>
   `;
 }
@@ -236,9 +249,12 @@ function renderCreate() {
     <section class="card">
       <h3>目标信息</h3>
       <div class="form-row">
-        <div class="input-like">腾讯校园 AI 创意大赛</div>
-        <div class="input-like">方向是 AI + 校园生活，需要持续关注校园痛点、AI 产品趋势、竞品分析和 Demo 落地方案。</div>
-        <div class="input-like">场景：竞赛准备</div>
+        <label class="field-label" for="goalTitle">目标名称</label>
+        <input id="goalTitle" class="input-like" value="腾讯校园 AI 创意大赛" placeholder="例如：腾讯校园 AI 创意大赛" />
+        <label class="field-label" for="goalDesc">目标描述</label>
+        <textarea id="goalDesc" class="input-like textarea-like" placeholder="描述你想推进的目标">方向是 AI + 校园生活，需要持续关注校园痛点、AI 产品趋势、竞品分析和 Demo 落地方案。</textarea>
+        <label class="field-label" for="goalScene">使用场景</label>
+        <input id="goalScene" class="input-like" value="竞赛准备" placeholder="例如：竞赛准备 / 科研跟踪 / 求职准备" />
         <button class="ghost-btn" data-action="generate-goal">生成目标胶囊</button>
       </div>
     </section>
@@ -252,6 +268,15 @@ function renderCreate() {
 
 function renderCapsule() {
   const goal = goals[state.activeGoal];
+  if (!goal) {
+    return `
+      <section class="hero">
+        <h2>还没有目标胶囊</h2>
+        <p>先回到任务台，新建一个目标胶囊。</p>
+        <button class="primary-btn" data-action="create">新建目标胶囊</button>
+      </section>
+    `;
+  }
   return `
     <section class="hero">
       <div class="tag">${goal.scene}</div>
@@ -294,6 +319,7 @@ function renderCapsule() {
 
 function renderCard() {
   const goal = goals[state.activeGoal];
+  if (!goal || !goal.cards[state.activeCard]) return renderHome();
   const card = goal.cards[state.activeCard];
   return `
     <section class="hero">
@@ -347,7 +373,15 @@ function renderLogs() {
 }
 
 function renderDiet() {
-  const active = goals[state.activeHealthGoal];
+  const active = goals[state.activeHealthGoal] || goals[0];
+  if (!active) {
+    return `
+      <section class="hero">
+        <h2>目标信息健康报告</h2>
+        <p>创建目标胶囊后，这里会展示目标覆盖、知识节点、信息健康状态和来源结构。</p>
+      </section>
+    `;
+  }
   return `
     <section class="hero">
       <h2>目标信息健康报告</h2>
@@ -460,14 +494,23 @@ function renderProfile() {
 
 function bindScreenEvents() {
   screen.querySelectorAll("[data-action]").forEach((el) => {
-    el.addEventListener("click", () => {
+    el.addEventListener("click", (event) => {
       const action = el.dataset.action;
       if (action === "create") navTo("create");
       if (action === "generate-goal") {
-        state.activeGoal = 0;
+        createGoalFromForm();
         navTo("capsule");
       }
+      if (action === "toggle-manage") {
+        state.manageMode = !state.manageMode;
+        render();
+      }
+      if (action === "delete-goal") {
+        event.stopPropagation();
+        deleteGoal(Number(el.dataset.index));
+      }
       if (action === "open-goal") {
+        if (state.manageMode) return;
         state.activeGoal = Number(el.dataset.index);
         navTo("capsule");
       }
@@ -487,6 +530,55 @@ function bindScreenEvents() {
       }
     });
   });
+}
+
+function createGoalFromForm() {
+  const title = document.querySelector("#goalTitle")?.value.trim() || "未命名目标胶囊";
+  const desc =
+    document.querySelector("#goalDesc")?.value.trim() ||
+    "围绕这个目标持续筛选信息、生成知识框架并沉淀知识日志。";
+  const scene = document.querySelector("#goalScene")?.value.trim() || "目标追踪";
+  const newGoal = {
+    title,
+    scene,
+    desc,
+    progress: 0,
+    tags: [scene, "AI 生成", "目标追踪"],
+    nodes: [
+      ["核心问题", "明确目标要解决的主要问题"],
+      ["资料收集", "补充官方文档、案例文章和研究报告"],
+      ["行动计划", "把信息转化为下一步任务"],
+      ["复盘沉淀", "整理为知识日志和可复用素材"],
+    ],
+    cards: [
+      {
+        title: `${title}：目标拆解与资料收集建议`,
+        summary: "觅知已根据你的目标生成第一条今日必读信息，用于启动资料收集和知识框架搭建。",
+        source: "觅知 AI 生成",
+        action: "建议沉淀",
+        category: "目标启动",
+      },
+      {
+        title: `${title}：下一步行动清单`,
+        summary: "建议先补充 2 条高相关资料，再把关键结论整理进知识日志。",
+        source: "觅知 AI 生成",
+        action: "待整理",
+        category: "行动计划",
+      },
+    ],
+  };
+  goals.unshift(newGoal);
+  state.activeGoal = 0;
+  state.activeHealthGoal = 0;
+  state.manageMode = false;
+}
+
+function deleteGoal(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= goals.length) return;
+  goals.splice(index, 1);
+  if (state.activeGoal >= goals.length) state.activeGoal = Math.max(0, goals.length - 1);
+  if (state.activeHealthGoal >= goals.length) state.activeHealthGoal = Math.max(0, goals.length - 1);
+  render();
 }
 
 document.querySelectorAll(".tab").forEach((tab) => {

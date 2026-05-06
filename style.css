@@ -279,6 +279,29 @@ button {
   line-height: 1.45;
 }
 
+.capsule-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.capsule-head h4 {
+  flex: 1;
+}
+
+.inline-delete {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #fff1ed;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 .muted {
   color: var(--muted);
   font-size: 13px;
@@ -307,7 +330,15 @@ button {
   margin-top: 14px;
 }
 
+.field-label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: -4px;
+}
+
 .input-like {
+  width: 100%;
   padding: 13px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -315,6 +346,17 @@ button {
   color: var(--ink);
   font-size: 13px;
   line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.input-like:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(2, 128, 144, 0.12);
+}
+
+.textarea-like {
+  min-height: 92px;
 }
 
 .progress-line,
